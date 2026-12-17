@@ -8,7 +8,6 @@ import { earthSurfaceRotations, satelliteTileSphereArgs } from './earthSurfaceGe
 
 const RADIUS = 250;
 
-const preserveDarkness = () => {};
 const discardMissingData = (shader) => {
   shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
     if (max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b) < 0.001) discard;`);
@@ -32,7 +31,7 @@ export default function EarthSurface({ position, texture, opacityRef, renderOrde
     <group position={[0, -RADIUS - 1.2, 0]} rotation={[0, 0, tilt]}>
       <mesh rotation={[0, spin, 0]} renderOrder={renderOrder}>
         <sphereGeometry args={[RADIUS, 192, 96]} />
-        <meshBasicMaterial ref={materialRef} map={texture} transparent opacity={opacityRef.current} depthWrite={false} toneMapped={false} onBeforeCompile={maskNoData ? discardMissingData : preserveDarkness} />
+        <meshBasicMaterial ref={materialRef} map={texture} transparent opacity={opacityRef.current} depthWrite={false} toneMapped={false} onBeforeCompile={maskNoData ? discardMissingData : THREE.Material.prototype.onBeforeCompile} />
       </mesh>
     </group>
   );
@@ -50,7 +49,7 @@ function SatelliteTile({ entry, maskNoData }) {
   useFrame(() => { if (materialRef.current) materialRef.current.opacity = entry.opacity; });
   return <mesh renderOrder={10 + entry.tile.level}>
     <sphereGeometry args={satelliteTileSphereArgs(entry.tile, RADIUS + 0.02)} />
-    <meshBasicMaterial ref={materialRef} map={entry.texture} transparent opacity={entry.opacity} depthWrite={false} toneMapped={false} onBeforeCompile={maskNoData ? discardMissingData : preserveDarkness} />
+    <meshBasicMaterial ref={materialRef} map={entry.texture} transparent opacity={entry.opacity} depthWrite={false} toneMapped={false} onBeforeCompile={maskNoData ? discardMissingData : THREE.Material.prototype.onBeforeCompile} />
   </mesh>;
 }
 
