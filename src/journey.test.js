@@ -103,7 +103,7 @@ test('all itinerary stops and scenery occur at the specified Berlin times', () =
     [23, 21, 0, 'Halle (Saale)', 'germany'],
     [23, 22, 0, 'Leipzig', 'germany'],
     [23, 23, 0, 'Erfurt', 'germany'],
-    [24, 0, 0, 'Kassel', 'germany'],
+    [24, 0, 0, 'Nordkap', 'arctic'],
     [24, 2, 0, 'Frankfurt am Main', 'germany'],
     [24, 4, 0, 'Stuttgart', 'germany'],
     [24, 6, 0, 'München', 'germany'],
@@ -126,6 +126,14 @@ test('all itinerary stops and scenery occur at the specified Berlin times', () =
     assert.equal(state.current, current);
     assert.equal(state.landmark, landmark);
   }
+  const nordkap = getJourney(berlin(2026, 24, 0));
+  nearPosition(nordkap.position, [71.1725, 25.7836]);
+  assert.equal(nordkap.next, 'Frankfurt am Main');
+  const approach = getJourney(berlin(2026, 23, 23, 30));
+  assert.equal(approach.next, 'Nordkap');
+  nearPosition(approach.position, [(50.9848 + 71.1725) / 2, (11.0299 + 25.7836) / 2]);
+  const onward = getJourney(berlin(2026, 24, 1));
+  nearPosition(onward.position, [(71.1725 + 50.1109) / 2, (25.7836 + 8.6821) / 2]);
   assert.equal(getJourney(justBefore(berlin(2026, 24, 0))).reindeer, 4);
   assert.equal(getJourney(berlin(2026, 24, 0)).reindeer, 5);
   assert.equal(getJourney(justBefore(berlin(2026, 24, 18, 9))).next, 'Emmerich · deutsche Grenze');
@@ -156,7 +164,7 @@ test('seven Hamburg circuits return to the Alster every twenty minutes', () => {
 
 test('ticker entries appear exactly on time, most recent first, including the warning', () => {
   const events = [
-    [23, 15, 45, 'Ankunft in Hamburg gegen 16:00 Uhr erwartet'],
+    [23, 5, 45, 'Ankunft in Hamburg gegen 16:00 Uhr erwartet'],
     [23, 15, 57, 'Überflug der Alster'],
     [23, 16, 8, 'Für Hamburg müssen noch mehr Geschenke geholt werden, weil die Kräfte der Rentiere begrenzt sind.'],
     [23, 18, 0, 'Der Weihnachtsmann erreicht Hannover. Die Rentiere halten tapfer durch.'],
@@ -246,10 +254,10 @@ test('the calendar repeats across years and uses the Berlin year at New Year', (
 
 test('the latest ticker survives year rollover and remains until the next message', () => {
   const previous = getJourney(berlin(2026, 24, 23)).ticker[0];
-  for (const date of [berlin(2026, 25, 12), new Date('2026-12-31T23:00:00Z'), berlin(2027, 23, 0), berlin(2027, 23, 15, 44, 59, 999)]) {
+  for (const date of [berlin(2026, 25, 12), new Date('2026-12-31T23:00:00Z'), berlin(2027, 23, 0), berlin(2027, 23, 5, 44, 59, 999)]) {
     assert.deepEqual(getJourney(date).ticker[0], previous);
   }
-  const forecast = getJourney(berlin(2027, 23, 15, 45)).ticker[0];
+  const forecast = getJourney(berlin(2027, 23, 5, 45)).ticker[0];
   assert.equal(forecast.text, 'Ankunft in Hamburg gegen 16:00 Uhr erwartet');
   assert.deepEqual(getJourney(berlin(2027, 23, 15, 56, 59, 999)).ticker[0], forecast);
   const alster = getJourney(berlin(2027, 23, 15, 57)).ticker[0];

@@ -74,7 +74,7 @@ function makeSchedule(year) {
   add(23, 21, 0, 'Halle (Saale)', [51.4825, 11.9705], 'germany');
   add(23, 22, 0, 'Leipzig', [51.3397, 12.3731], 'germany');
   add(23, 23, 0, 'Erfurt', [50.9848, 11.0299], 'germany');
-  add(24, 0, 0, 'Kassel', [51.3127, 9.4797], 'germany');
+  add(24, 0, 0, 'Nordkap', [71.1725, 25.7836], 'arctic');
   add(24, 2, 0, 'Frankfurt am Main', [50.1109, 8.6821], 'germany');
   add(24, 4, 0, 'Stuttgart', [48.7758, 9.1829], 'germany');
   add(24, 6, 0, 'München', [48.1351, 11.5820], 'germany');
@@ -113,7 +113,7 @@ function makeSchedule(year) {
   }
 
   const messages = [
-    [23, 15, 45, 'Ankunft in Hamburg gegen 16:00 Uhr erwartet'],
+    [23, 5, 45, 'Ankunft in Hamburg gegen 16:00 Uhr erwartet'],
     [23, 15, 57, 'Überflug der Alster'],
     [23, 16, 8, 'Für Hamburg müssen noch mehr Geschenke geholt werden, weil die Kräfte der Rentiere begrenzt sind.'],
     [23, 18, 0, 'Der Weihnachtsmann erreicht Hannover. Die Rentiere halten tapfer durch.'],
