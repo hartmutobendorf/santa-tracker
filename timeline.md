@@ -58,7 +58,7 @@ Ab 00:00 Uhr führt Rudolph als fünftes Rentier mit leuchtend roter Nase das Ge
 | 15:08 | Hafen und Elbe, mit sichtbaren Fähren. |
 | 15:12 | Rathaus und Innenstadt. |
 | 15:16 | Alter Wasserturm in der Sternschanze und ein benachbartes Haus mit der Aufschrift „A+H“. |
-| 15:20–17:20 | Weitere Schleifen über die Hamburger Orientierungspunkte; jede Runde dauert ungefähr 20 Minuten. |
+| 15:20–17:20 | Weitere Schleifen über die Hamburger Orientierungspunkte; jede Runde dauert ungefähr 20 Minuten. Immer wieder Richtung Wasserturm und A+H zwischendurch. |
 | 17:20 | Abflug aus Hamburg Richtung Westen. |
 | 18:09 | Der Weihnachtsmann verlässt Deutschland im Grenzgebiet bei Emmerich und fliegt Richtung Großbritannien. |
 | 18:50 | Französische Kanalküste bei Calais; Beginn der Überquerung des Ärmelkanals. |

@@ -6,12 +6,12 @@ import HamburgAerial from './HamburgAerial.jsx';
 import { hamburgAerialRequest, isHamburgAerialPosition, isPositionInAerialFrame } from './hamburgAerial.js';
 import { AERIAL_TO_GLOBE_ROTATION } from './flightDirection.js';
 import { advanceImageryTransition, canAcceptAerialFrame } from './imageryTransition.js';
-import { AUGUST_GLOBE_URL, createSatelliteTileStore, satelliteTileAt, selectSatelliteTiles } from './satelliteTiles.js';
+import { AUGUST_GLOBE_URL, WINTER_GLOBE_URL, createSatelliteTileStore, satelliteTileAt, selectSatelliteTiles } from './satelliteTiles.js';
 
 const asset = (name) => `${import.meta.env.BASE_URL}assets/${name}`;
 const SATELLITE = { key: 'satellite', kind: 'satellite' };
 
-export default function ImageryTerrain({ position, landmark, complete, onAerialStatus, onAerialVisible }) {
+export default function ImageryTerrain({ position, landmark, complete, aerialSeason, onAerialStatus, onAerialVisible }) {
   const satellite = useLoader(THREE.TextureLoader, asset('earth-winter.jpg'));
   const loader = useMemo(() => new THREE.TextureLoader().setCrossOrigin('anonymous'), []);
   const invalidate = useThree((state) => state.invalidate);
@@ -21,9 +21,11 @@ export default function ImageryTerrain({ position, landmark, complete, onAerialS
   const requestSequence = useRef(0);
   const lastAccepted = useRef(0);
   const currentPosition = useRef(position);
+  const currentSeason = useRef(aerialSeason);
   const aerialEnabled = useRef(false);
-  const request = !complete && isHamburgAerialPosition(position) ? hamburgAerialRequest(position) : null;
+  const request = !complete && isHamburgAerialPosition(position) ? hamburgAerialRequest(position, aerialSeason) : null;
   currentPosition.current = position;
+  currentSeason.current = aerialSeason;
   aerialEnabled.current = Boolean(request);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export default function ImageryTerrain({ position, landmark, complete, onAerialS
     const sequence = ++requestSequence.current;
     onAerialStatus('loading');
     loader.load(request.url, (texture) => {
-      if (!alive.current || !canAcceptAerialFrame(currentPosition.current, request, aerialEnabled.current, sequence, lastAccepted.current)) {
+      if (!alive.current || !canAcceptAerialFrame(currentPosition.current, request, aerialEnabled.current, sequence, lastAccepted.current, currentSeason.current)) {
         texture.dispose();
         return;
       }
@@ -58,24 +60,23 @@ export default function ImageryTerrain({ position, landmark, complete, onAerialS
     };
   }, []);
 
-  // The GIBS layer is August, not December. Switch the whole globe to the
-  // matching August composite only when both it and a local GIBS tile work.
-  // Until then the bundled December globe is the genuine offline fallback.
-  const [august, setAugust] = useState(null);
-  const [augustActive, setAugustActive] = useState(false);
+  // Match the global image to the tile source before fading in local detail.
+  // The bundled December globe remains available beneath missing MODIS data.
+  const [seasonalGlobe, setSeasonalGlobe] = useState(null);
+  const [seasonalActive, setSeasonalActive] = useState(false);
   const [tilesEnabled, setTilesEnabled] = useState(false);
-  const augustOpacity = useRef(0);
+  const seasonalOpacity = useRef(0);
   useEffect(() => {
     let active = true;
     let loaded = null;
-    loader.load(AUGUST_GLOBE_URL, (texture) => {
+    loader.load(aerialSeason === 'summer' ? AUGUST_GLOBE_URL : WINTER_GLOBE_URL, (texture) => {
       if (!active) { texture.dispose(); return; }
       loaded = texture;
-      setAugust(texture);
+      setSeasonalGlobe(texture);
       invalidate();
     });
     return () => { active = false; loaded?.dispose(); };
-  }, [loader, invalidate]);
+  }, [loader, invalidate, aerialSeason]);
 
   const [store, setStore] = useState(null);
   const [tileVersion, setTileVersion] = useState(0);
@@ -89,12 +90,12 @@ export default function ImageryTerrain({ position, landmark, complete, onAerialS
     setStore(next);
     return () => next.dispose();
   }, [loader, invalidate]);
-  const centerKey = satelliteTileAt(position, level).key;
-  const selected = useMemo(() => selectSatelliteTiles(position, level), [centerKey]);
+  const centerKey = satelliteTileAt(position, level, aerialSeason).key;
+  const selected = useMemo(() => selectSatelliteTiles(position, level, aerialSeason), [centerKey]);
   useEffect(() => { store?.update(selected); }, [store, selected]);
   useEffect(() => {
-    if (august && store?.has(centerKey)) { setAugustActive(true); invalidate(); }
-  }, [august, store, centerKey, tileVersion, invalidate]);
+    if (seasonalGlobe && store?.has(centerKey)) { setSeasonalActive(true); invalidate(); }
+  }, [seasonalGlobe, store, centerKey, tileVersion, invalidate]);
 
   const desired = request && frame && isPositionInAerialFrame(position, frame)
     ? { key: frame.texture.uuid, kind: 'aerial', frame }
@@ -108,7 +109,12 @@ export default function ImageryTerrain({ position, landmark, complete, onAerialS
   target.current = desired;
 
   useEffect(() => { invalidate(); }, [desired.key, invalidate]);
-  useEffect(() => { onAerialVisible(displayed.current.kind === 'aerial' || displayed.previous?.kind === 'aerial'); }, [displayed, onAerialVisible]);
+  useEffect(() => {
+    const seasons = [];
+    if (displayed.previous?.kind === 'aerial') seasons.push(displayed.previous.frame.season);
+    if (displayed.current.kind === 'aerial' && !seasons.includes(displayed.current.frame.season)) seasons.push(displayed.current.frame.season);
+    onAerialVisible(seasons);
+  }, [displayed, onAerialVisible]);
   useEffect(() => {
     for (const texture of aerialTextures.current) {
       if (texture !== frame?.texture && texture !== displayed.current.frame?.texture && texture !== displayed.previous?.frame?.texture && texture !== transition.current.current.frame?.texture && texture !== transition.current.previous?.frame?.texture) {
@@ -129,9 +135,9 @@ export default function ImageryTerrain({ position, landmark, complete, onAerialS
     inverseOpacity.current = 1 - fading.opacity;
     if (fading.previous || fading.current.key !== target.current.key) state.invalidate();
 
-    if (augustActive && !tilesEnabled) {
-      augustOpacity.current = Math.min(1, augustOpacity.current + elapsed / 0.65);
-      if (augustOpacity.current === 1) setTilesEnabled(true);
+    if (seasonalActive && !tilesEnabled) {
+      seasonalOpacity.current = Math.min(1, seasonalOpacity.current + elapsed / 0.65);
+      if (seasonalOpacity.current === 1) setTilesEnabled(true);
       state.invalidate();
     }
     if (tilesEnabled && store?.advance(elapsed)) state.invalidate();
@@ -145,10 +151,12 @@ export default function ImageryTerrain({ position, landmark, complete, onAerialS
   // The opaque globe always remains underneath the local imagery. Only the
   // incoming layer is faded, so source changes never pass through black.
   const aerialLayers = displayed.previous ? [displayed.previous, displayed.current] : [displayed.current];
+  // MODIS has black acquisition gaps. Preserve actual polar night at Nordkap.
+  const maskMissing = aerialSeason === 'winter' && position[0] < 66.56;
   return <>
     <EarthSurface position={position} texture={satellite} opacityRef={fullOpacity} renderOrder={0} />
-    {augustActive && <EarthSurface position={position} texture={august} opacityRef={augustOpacity} renderOrder={1} />}
-    {tilesEnabled && store && <SatelliteTileSurface position={position} entries={store.visible()} />}
+    {seasonalActive && <EarthSurface position={position} texture={seasonalGlobe} opacityRef={seasonalOpacity} renderOrder={1} maskNoData={maskMissing} />}
+    {tilesEnabled && store && <SatelliteTileSurface position={position} entries={store.visible()} maskNoData={maskMissing} />}
     {aerialLayers.map((source, index) => {
       if (source.kind !== 'aerial') return null;
       const layerOpacity = !displayed.previous ? fullOpacity : index === 1 ? opacity : displayed.current.kind === 'satellite' ? inverseOpacity : fullOpacity;

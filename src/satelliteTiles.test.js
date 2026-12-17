@@ -6,16 +6,20 @@ import { createSatelliteTileStore, satelliteTile, satelliteTileAt, selectSatelli
 
 test('GIBS CRS84 rows start in the north and columns start in the west', () => {
   const hamburg = satelliteTileAt([53.55, 9.99]);
-  assert.equal(hamburg.key, '7/16/84');
+  assert.equal(hamburg.key, 'winter/7/16/84');
   assert.equal(hamburg.west, 9);
   assert.equal(hamburg.north, 54);
   assert.equal(hamburg.span, 2.25);
-  assert.equal(hamburg.url, 'https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/BlueMarble_NextGeneration/default/500m/7/16/84.jpeg');
-  assert.equal(satelliteTileAt([90, -180]).key, '7/0/0');
-  assert.equal(satelliteTileAt([-90, 180]).key, '7/79/0');
-  assert.equal(satelliteTileAt([-33.9, 151.2]).key, '7/55/147');
-  assert.equal(satelliteTileAt([51.5, -0.1]).key, '7/17/79');
-  assert.equal(satelliteTileAt([53.55, 9.99], 6).key, '6/8/42');
+  assert.equal(hamburg.url, 'https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2024-12-24/250m/7/16/84.jpg');
+  assert.equal(satelliteTileAt([90, -180]).key, 'winter/7/0/0');
+  assert.equal(satelliteTileAt([-90, 180]).key, 'winter/7/79/0');
+  assert.equal(satelliteTileAt([-33.9, 151.2]).key, 'winter/7/55/147');
+  assert.equal(satelliteTileAt([51.5, -0.1]).key, 'winter/7/17/79');
+  assert.equal(satelliteTileAt([53.55, 9.99], 6).key, 'winter/6/8/42');
+  const summer = satelliteTileAt([53.55, 9.99], 7, 'summer');
+  assert.equal(summer.key, 'summer/7/16/84');
+  assert.equal(summer.url, 'https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/BlueMarble_NextGeneration/default/500m/7/16/84.jpeg');
+  assert.ok(selectSatelliteTiles([53.55, 9.99], 7, 'summer').every((tile) => tile.season === 'summer'));
 });
 
 test('tile geometry places its actual UV corners and centre on the corresponding globe', () => {

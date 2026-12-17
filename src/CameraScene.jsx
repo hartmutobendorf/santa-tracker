@@ -3,9 +3,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import SleighTeam from './SleighTeam.jsx';
 import ImageryTerrain from './ImageryTerrain.jsx';
-import { isHamburgAerialPosition } from './hamburgAerial.js';
+import { HAMBURG_AERIAL_SOURCES, isHamburgAerialPosition } from './hamburgAerial.js';
 import { sceneRotationForBearing } from './flightDirection.js';
-import { HAMBURG_AERIAL_CREDIT } from './sceneCredits.js';
 
 
 function Stars() {
@@ -54,13 +53,13 @@ function CameraRig({ complete }) {
   return null;
 }
 
-function FlightScene({ phase, reindeer, landmark, stopped, position, bearing, onAerialStatus, onAerialVisible }) {
+function FlightScene({ phase, reindeer, landmark, stopped, position, bearing, aerialSeason, onAerialStatus, onAerialVisible }) {
   const complete = phase === 'complete';
   return <>
     <CameraRig complete={complete} />
     <color attach="background" args={['#020711']} />
     <group rotation={[0, sceneRotationForBearing(bearing), 0]}>
-      <Stars /><Suspense fallback={null}><ImageryTerrain position={position} landmark={landmark} complete={complete} onAerialStatus={onAerialStatus} onAerialVisible={onAerialVisible} /></Suspense>
+      <Stars /><Suspense fallback={null}><ImageryTerrain position={position} landmark={landmark} complete={complete} aerialSeason={aerialSeason} onAerialStatus={onAerialStatus} onAerialVisible={onAerialVisible} /></Suspense>
     </group>
     <ambientLight intensity={0.85} />
     <hemisphereLight args={['#daeafa', '#706c61', 0.9]} />
@@ -80,9 +79,9 @@ class SceneErrorBoundary extends Component {
   render() { return this.state.failed ? <CameraFallback /> : this.props.children; }
 }
 
-export default function CameraScene({ phase, reindeer, landmark, stopped, position, bearing }) {
+export default function CameraScene({ phase, reindeer, landmark, stopped, position, bearing, aerialSeason }) {
   const [aerialStatus, setAerialStatus] = useState('inactive');
-  const [aerialVisible, setAerialVisible] = useState(false);
+  const [aerialSeasons, setAerialSeasons] = useState([]);
   const aerialRequested = phase !== 'complete' && isHamburgAerialPosition(position);
-  return <div className="camera-surface"><SceneErrorBoundary><Canvas camera={{ position: [-10, 7, 10], fov: 52, near: 0.1, far: 800 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }} frameloop={stopped || phase === 'complete' ? 'demand' : 'always'} fallback={<CameraFallback />} style={{ width: '100%', height: '100%' }}><FlightScene phase={phase} reindeer={reindeer} landmark={landmark} stopped={stopped} position={position} bearing={bearing} onAerialStatus={setAerialStatus} onAerialVisible={setAerialVisible} /></Canvas></SceneErrorBoundary>{aerialVisible && <div className="imagery-credit">{HAMBURG_AERIAL_CREDIT.name} · bearbeitet · dl-de/by-2-0<span className="visually-hidden"> Lizenz: {HAMBURG_AERIAL_CREDIT.licenseUrl}. Datensatz: {HAMBURG_AERIAL_CREDIT.url}</span></div>}{aerialRequested && aerialStatus === 'error' && <p className="aerial-error" role="status">Das Hamburger Luftbild ist derzeit nicht verfügbar.</p>}</div>;
+  return <div className="camera-surface"><SceneErrorBoundary><Canvas camera={{ position: [-10, 7, 10], fov: 52, near: 0.1, far: 800 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }} frameloop={stopped || phase === 'complete' ? 'demand' : 'always'} fallback={<CameraFallback />} style={{ width: '100%', height: '100%' }}><FlightScene phase={phase} reindeer={reindeer} landmark={landmark} stopped={stopped} position={position} bearing={bearing} aerialSeason={aerialSeason} onAerialStatus={setAerialStatus} onAerialVisible={setAerialSeasons} /></Canvas></SceneErrorBoundary>{aerialSeasons.length > 0 && <div className="imagery-credit">{aerialSeasons.map((season) => { const credit = HAMBURG_AERIAL_SOURCES[season]; return <div key={season}>{credit.name} · bearbeitet · dl-de/by-2-0<span className="visually-hidden"> Lizenz: {credit.licenseUrl}. Datensatz: {credit.url}</span></div>; })}</div>}{aerialRequested && aerialStatus === 'error' && <p className="aerial-error" role="status">Das Hamburger Luftbild ist derzeit nicht verfügbar.</p>}</div>;
 }

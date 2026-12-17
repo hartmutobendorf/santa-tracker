@@ -40,8 +40,12 @@ test('the latest target follows the current fade without dropping the background
 test('delayed aerial responses are used only while current and geographically valid', () => {
   const position = [53.550826, 9.992960];
   const frame = hamburgAerialRequest(position);
-  assert.equal(canAcceptAerialFrame(position, frame, true, 3, 2), true);
-  assert.equal(canAcceptAerialFrame(position, frame, true, 2, 3), false);
-  assert.equal(canAcceptAerialFrame([53.50, 9.99], frame, true, 4, 3), false);
-  assert.equal(canAcceptAerialFrame(position, frame, false, 4, 3), false);
+  assert.equal(canAcceptAerialFrame(position, frame, true, 3, 2, 'winter'), true);
+  assert.equal(canAcceptAerialFrame(position, frame, true, 2, 3, 'winter'), false);
+  assert.equal(canAcceptAerialFrame([53.50, 9.99], frame, true, 4, 3, 'winter'), false);
+  assert.equal(canAcceptAerialFrame(position, frame, false, 4, 3, 'winter'), false);
+  assert.equal(canAcceptAerialFrame(position, frame, true, 4, 3, 'summer'), false);
+  const summer = hamburgAerialRequest(position, 'summer');
+  assert.equal(canAcceptAerialFrame(position, summer, true, 4, 3, 'winter'), false);
+  assert.equal(canAcceptAerialFrame(position, summer, true, 4, 3, 'summer'), true);
 });

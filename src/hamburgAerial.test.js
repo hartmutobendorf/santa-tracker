@@ -5,18 +5,31 @@ import {
   isHamburgAerialPosition, isPositionInAerialFrame,
 } from './hamburgAerial.js';
 
-test('Hamburg aerial request uses the open 2024 Geoportal layer around the current position', () => {
+test('Hamburg aerial request defaults to the open 2025 leaf-off layer', () => {
   const position = [53.550826, 9.992960];
   const request = hamburgAerialRequest(position);
   const url = new URL(request.url);
-  assert.equal(url.searchParams.get('LAYERS'), 'dop_zeitreihe_belaubt');
-  assert.equal(url.searchParams.get('TIME'), '2024');
+  assert.equal(url.pathname, '/wms_dop_zeitreihe_unbelaubt');
+  assert.equal(url.searchParams.get('LAYERS'), 'dop_zeitreihe_unbelaubt');
+  assert.equal(url.searchParams.get('TIME'), '2025');
   assert.equal(url.searchParams.get('CRS'), 'CRS:84');
   const [west, south, east, north] = url.searchParams.get('BBOX').split(',').map(Number);
   assert.ok(west < position[1] && position[1] < east);
   assert.ok(south < position[0] && position[0] < north);
-  assert.ok(Math.abs(aerialOffset(position, request)[0]) < AERIAL_PLANE_SIZE / 8);
-  assert.ok(Math.abs(aerialOffset(position, request)[1]) < AERIAL_PLANE_SIZE / 8);
+  assert.ok(Math.abs(aerialOffset(position, request)[0]) <= AERIAL_PLANE_SIZE / 2);
+  assert.ok(Math.abs(aerialOffset(position, request)[1]) <= AERIAL_PLANE_SIZE / 2);
+});
+
+test('summer and winter requests cover the same area at the same resolution', () => {
+  const position = [53.550826, 9.992960];
+  const winter = new URL(hamburgAerialRequest(position).url);
+  const summer = new URL(hamburgAerialRequest(position, 'summer').url);
+  assert.equal(summer.pathname, '/wms_dop_zeitreihe_belaubt');
+  assert.equal(summer.searchParams.get('LAYERS'), 'dop_zeitreihe_belaubt');
+  assert.equal(summer.searchParams.get('TIME'), '2024');
+  for (const key of ['CRS', 'BBOX', 'WIDTH', 'HEIGHT']) {
+    assert.equal(summer.searchParams.get(key), winter.searchParams.get(key));
+  }
 });
 
 test('nearby positions reuse one request while moving the image under the sleigh', () => {
@@ -70,19 +83,19 @@ test('aerial coverage includes each rectangle edge but not beyond it', () => {
 
 test('request snapping changes at latitude and longitude half-step boundaries', () => {
   const epsilon = 0.0000001;
-  const latBefore = hamburgAerialRequest([53.551 - epsilon, 9.99]);
-  const latAfter = hamburgAerialRequest([53.551 + epsilon, 9.99]);
-  const lonBefore = hamburgAerialRequest([53.55, 9.9915 - epsilon]);
-  const lonAfter = hamburgAerialRequest([53.55, 9.9915 + epsilon]);
+  const latBefore = hamburgAerialRequest([53.556 - epsilon, 9.99]);
+  const latAfter = hamburgAerialRequest([53.556 + epsilon, 9.99]);
+  const lonBefore = hamburgAerialRequest([53.55, 9.992 - epsilon]);
+  const lonAfter = hamburgAerialRequest([53.55, 9.992 + epsilon]);
   assert.notEqual(latBefore.url, latAfter.url);
-  assert.ok(Math.abs(latAfter.latitude - latBefore.latitude - 0.002) < 1e-10);
+  assert.ok(Math.abs(latAfter.latitude - latBefore.latitude - 0.008) < 1e-10);
   assert.equal(latBefore.longitude, latAfter.longitude);
   assert.notEqual(lonBefore.url, lonAfter.url);
-  assert.ok(Math.abs(lonAfter.longitude - lonBefore.longitude - 0.003) < 1e-10);
+  assert.ok(Math.abs(lonAfter.longitude - lonBefore.longitude - 0.016) < 1e-10);
   assert.equal(lonBefore.latitude, lonAfter.latitude);
   // Crossing a snap boundary does not immediately invalidate the old frame.
-  assert.equal(isPositionInAerialFrame([53.551 + epsilon, 9.99], latBefore), true);
-  assert.equal(isPositionInAerialFrame([53.55, 9.9915 + epsilon], lonBefore), true);
+  assert.equal(isPositionInAerialFrame([53.556 + epsilon, 9.99], latBefore), true);
+  assert.equal(isPositionInAerialFrame([53.55, 9.992 + epsilon], lonBefore), true);
 });
 
 test('a stale frame is valid exactly within its advertised WMS bbox', () => {
@@ -100,5 +113,20 @@ test('a stale frame is valid exactly within its advertised WMS bbox', () => {
     assert.equal(isPositionInAerialFrame(outside, frame), false, `outside ${outside}`);
     assert.equal(isPositionInAerialFrame(outside, hamburgAerialRequest(outside)), true);
   }
-  assert.equal(isPositionInAerialFrame([53.5682, 10.0013], frame), false);
+  assert.equal(isPositionInAerialFrame([53.58, 10.04], frame), false);
+});
+
+test('a centered 3×3 tile-sized aerial image preserves resolution in every direction', () => {
+  const position = [53.55, 9.99];
+  const frame = hamburgAerialRequest(position);
+  const params = new URL(frame.url).searchParams;
+  const [west, south, east, north] = params.get('BBOX').split(',').map(Number);
+  assert.equal(Number(params.get('WIDTH')), 3072);
+  assert.equal(Number(params.get('HEIGHT')), 3072);
+  assert.equal(frame.sizeX, 96);
+  assert.equal(frame.sizeZ, 96);
+  assert.ok(Math.abs((east - west) / 3072 - 0.016 / 1024) < 1e-12);
+  assert.ok(Math.abs((north - south) / 3072 - 0.008 / 1024) < 1e-12);
+  assert.ok(position[1] - west >= 0.016 && east - position[1] >= 0.016);
+  assert.ok(position[0] - south >= 0.008 && north - position[0] >= 0.008);
 });

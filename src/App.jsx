@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Camera, Map as MapIcon, Info, Settings2, Clock3 } from 'lucide-react';
-import { HAMBURG_AERIAL_CREDIT, SCENE_CREDITS } from './sceneCredits.js';
+import { SCENE_CREDITS } from './sceneCredits.js';
+import { HAMBURG_AERIAL_SOURCES } from './hamburgAerial.js';
 import { getJourney } from './journey.js';
 import { createDebugClock, debugAt, setDebugDay, setDebugTime, setDebugSpeed, debugFields } from './previewClock.js';
 
@@ -80,7 +81,7 @@ function Credits({ onClose }) {
   </section>;
 }
 
-function DebugView({ clock, now, onChange, onShowInfo }) {
+function DebugView({ clock, now, onChange, onShowInfo, aerialSeason, onAerialSeasonChange }) {
   const fields = debugFields(clock, now);
   const choose = (setter, value) => onChange(setter, value);
   return <section className="debug-view" aria-labelledby="debug-title">
@@ -89,9 +90,10 @@ function DebugView({ clock, now, onChange, onShowInfo }) {
     <div className="debug-group"><span className="control-label" id="day-label">Dezember</span><div className="segmented" role="group" aria-labelledby="day-label">{[23, 24].map((day) => <button key={day} className={fields.day === day ? 'selected' : ''} aria-pressed={fields.day === day} onClick={() => choose(setDebugDay, day)}>{day}. Dezember</button>)}</div></div>
     <div className="debug-group"><label className="control-label" htmlFor="debug-time">Uhrzeit</label><div className="time-control"><Clock3 size={19} /><input id="debug-time" type="time" value={fields.time} onChange={(event) => { if (event.target.value) choose(setDebugTime, event.target.value); }} /><span>Uhr</span></div></div>
     <div className="debug-group"><span className="control-label" id="speed-label">Geschwindigkeit</span><div className="segmented" role="group" aria-labelledby="speed-label">{[1, 2, 10, 20].map((speed) => <button key={speed} className={fields.speed === speed ? 'selected' : ''} aria-pressed={fields.speed === speed} onClick={() => choose(setDebugSpeed, speed)}>{speed}×</button>)}</div></div>
+    <div className="debug-group"><span className="control-label" id="imagery-label">Luft- und Satellitenbilder</span><div className="segmented" role="group" aria-labelledby="imagery-label">{[['winter', 'Winter'], ['summer', 'Sommer']].map(([season, label]) => <button key={season} className={aerialSeason === season ? 'selected' : ''} aria-pressed={aerialSeason === season} onClick={() => onAerialSeasonChange(season)}>{label}</button>)}</div></div>
     <div className="debug-status"><span className="status-dot" /><div><strong>Simulierte Zeit läuft</strong><span>{debugFormatter.format(debugAt(clock, now))}</span><small>Zeitzone: Europe/Berlin · {fields.speed}×</small></div></div>
     <p className="debug-note">Die Zeit läuft auch weiter, wenn du zu Kamera oder Karte wechselst.</p>
-    <div className="debug-links"><button onClick={onShowInfo}><Info size={18} /> Über diese Reise und Bildnachweise</button><div><span>Hamburger Luftbilder</span><a href={HAMBURG_AERIAL_CREDIT.url} target="_blank" rel="noreferrer">Metadaten</a><a href={HAMBURG_AERIAL_CREDIT.licenseUrl} target="_blank" rel="noreferrer">Lizenz</a></div></div>
+    <div className="debug-links"><button onClick={onShowInfo}><Info size={18} /> Über diese Reise und Bildnachweise</button><div><span>Hamburger Luftbilder</span><a href={HAMBURG_AERIAL_SOURCES[aerialSeason].url} target="_blank" rel="noreferrer">Metadaten</a><a href={HAMBURG_AERIAL_SOURCES[aerialSeason].licenseUrl} target="_blank" rel="noreferrer">Lizenz</a></div></div>
   </section>;
 }
 
@@ -100,6 +102,7 @@ export default function App() {
   const [debugClock, setDebugClock] = useState(() => new URLSearchParams(window.location.search).get('debug') === '1' ? createDebugClock(Date.now()) : null);
   const [screen, setScreen] = useState('camera');
   const [showInfo, setShowInfo] = useState(false);
+  const [aerialSeason, setAerialSeason] = useState(() => new URLSearchParams(window.location.search).get('summer') === '1' ? 'summer' : 'winter');
   const debug = debugClock !== null;
   const displayNow = debug ? debugAt(debugClock, now) : now;
   const journey = useMemo(() => getJourney(new Date(displayNow)), [displayNow]);
@@ -113,9 +116,9 @@ export default function App() {
   return <div className="app-shell">
     {!showInfo && screen !== 'debug' && <header className="topbar"><div className="track-heading glass"><span className="status-dot" /><div><h1>{screen === 'camera' ? 'Live-Kamera' : 'Reisekarte'}</h1><p>{debug ? 'Simulation' : complete ? 'Angekommen' : journey.phase === 'countdown' ? 'Bald geht’s los' : 'Live'} · {dateFormatter.format(displayNow)}</p></div></div></header>}
     <main className={`main ${showInfo || screen === 'debug' ? 'main--panel' : ''}`}>
-      {showInfo ? <Credits onClose={() => setShowInfo(false)} /> : screen === 'debug' ? <DebugView clock={debugClock} now={now} onChange={changeClock} onShowInfo={() => setShowInfo(true)} /> : <>
+      {showInfo ? <Credits onClose={() => setShowInfo(false)} /> : screen === 'debug' ? <DebugView clock={debugClock} now={now} onChange={changeClock} onShowInfo={() => setShowInfo(true)} aerialSeason={aerialSeason} onAerialSeasonChange={setAerialSeason} /> : <>
         <section className="viewer" aria-label={screen === 'camera' ? 'Animierte Live-Kamera' : 'Reisekarte'}>
-          {screen === 'camera' ? <div className="scene-frame"><Suspense fallback={<div className="scene-loading">Die Kamera wird vorbereitet …</div>}><CameraScene phase={journey.phase} reindeer={journey.reindeer} landmark={journey.landmark} stopped={journey.stopped} position={journey.position} bearing={journey.bearing} /></Suspense></div> : <Suspense fallback={<div className="map-frame scene-loading">Die Karte wird geladen …</div>}><JourneyMap journey={journey} /></Suspense>}
+          {screen === 'camera' ? <div className="scene-frame"><Suspense fallback={<div className="scene-loading">Die Kamera wird vorbereitet …</div>}><CameraScene phase={journey.phase} reindeer={journey.reindeer} landmark={journey.landmark} stopped={journey.stopped} position={journey.position} bearing={journey.bearing} aerialSeason={aerialSeason} /></Suspense></div> : <Suspense fallback={<div className="map-frame scene-loading">Die Karte wird geladen …</div>}><JourneyMap journey={journey} /></Suspense>}
         </section>
         <div className="journey-overlay glass"><PlaceStrip journey={journey} /><JourneyUpdate journey={journey} now={displayNow} /></div>
       </>}

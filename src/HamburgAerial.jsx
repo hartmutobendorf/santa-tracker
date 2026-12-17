@@ -40,7 +40,7 @@ export default function HamburgAerial({ position, landmark, frame, opacityRef, r
   const [x, z] = aerialOffset(position, frame);
   return <>
     <mesh position={[x, -1.15, z]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={renderOrder}>
-      <planeGeometry args={[AERIAL_PLANE_SIZE, AERIAL_PLANE_SIZE]} />
+      <planeGeometry args={[frame.sizeX, frame.sizeZ]} />
       <meshBasicMaterial ref={material} map={frame.texture} transparent opacity={opacityRef.current} depthWrite={false} toneMapped={false} />
     </mesh>
     {landmark === 'tower' && <group ref={house} visible={opacityRef.current > 0.99}><HouseSign position={position} /></group>}

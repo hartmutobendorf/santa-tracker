@@ -22,6 +22,6 @@ export function advanceImageryTransition(state, target, elapsed) {
 
 // A slightly older response is useful while a newer request is still in
 // flight, but never let it replace a newer image or cover the wrong position.
-export function canAcceptAerialFrame(position, frame, enabled, sequence, lastAccepted) {
-  return enabled && sequence > lastAccepted && isPositionInAerialFrame(position, frame);
+export function canAcceptAerialFrame(position, frame, enabled, sequence, lastAccepted, season) {
+  return enabled && frame.season === season && sequence > lastAccepted && isPositionInAerialFrame(position, frame);
 }
