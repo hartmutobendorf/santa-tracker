@@ -61,7 +61,7 @@ a { color: #a53432; }
 .map-locate { position: absolute; z-index: 500; right: 16px; top: calc(env(safe-area-inset-top) + 105px); width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.34); border-radius: 50%; background: rgba(22,32,43,.75); color: #fff; box-shadow: 0 4px 15px #0003; -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
 .map-error { position: absolute; z-index: 500; top: calc(env(safe-area-inset-top) + 160px); right: 16px; left: 16px; margin: 0; padding: 8px; border-radius: 8px; background: #fff9ed; color: #725337; font-size: 11px; }
 .santa-map-icon { background: transparent; border: 0; }
-.santa-map-marker { display: block; width: 112px; height: 112px; filter: drop-shadow(0 1px 1.5px #0008); }
+.santa-map-marker { display: block; width: 100px; height: 100px; filter: drop-shadow(0 1px 1.5px #0008); }
 .leaflet-container { font-family: inherit; }
 .map-frame .leaflet-bottom.leaflet-right { top: calc(env(safe-area-inset-top) + 72px); bottom: auto; }
 .leaflet-control-attribution { font-size: 10px !important; }

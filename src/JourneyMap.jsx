@@ -7,16 +7,19 @@ import { zoomForSpeed } from './mapView.js';
 
 function reindeerIcon(x, y, rudolph = false) {
   return `<g class="map-reindeer${rudolph ? ' map-reindeer--rudolph' : ''}" transform="translate(${x} ${y})" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M6 15 4 21l3 2m10-8 2 6 4 2" fill="none" stroke="#503322" stroke-width="2.4" />
-    <path d="M4 10 0 7l4 1m1 1c2-3 10-4 15-1l4 2-1 6-5 1H8c-3 0-5-3-3-8Z" fill="#936442" stroke="#503322" stroke-width="1.3" />
-    <path d="m21 10 3-5 5 1 1 5-6 2-2 3" fill="#a77851" stroke="#503322" stroke-width="1.3" />
-    <path d="m24 5-1-4m0 2-3-2m4 2 3-3" fill="none" stroke="#d7b78a" stroke-width="1.6" />
-    <circle cx="29.5" cy="8.5" r="${rudolph ? '2.5' : '1.2'}" fill="${rudolph ? '#eb342e' : '#382a23'}" />
+    <path d="M6 7 3 4m3 11-3 3m11-11 3-3m-3 11 3 3" fill="none" stroke="#503322" stroke-width="2.3" />
+    <path d="m3 11-3-2v4Z" fill="#936442" stroke="#503322" stroke-width="1" />
+    <ellipse cx="10" cy="11" rx="8" ry="5.5" fill="#936442" stroke="#503322" stroke-width="1.3" />
+    <ellipse cx="10" cy="10" rx="4.5" ry="2.6" fill="#b58761" />
+    <path d="m17 8 3-2 2 3m-5 5 3 2 2-3" fill="#936442" stroke="#503322" stroke-width="1.2" />
+    <path d="M16 11c0-3 3-5 6-4l6 2v4l-6 2c-3 1-6-1-6-4Z" fill="#a77851" stroke="#503322" stroke-width="1.3" />
+    <path d="m21 7 3-4 4-2m-4 2-1-3m3 2 1-2m-6 15 3 4 4 2m-4-2-1 3m3-2 1 2" fill="none" stroke="#d7b78a" stroke-width="1.6" />
+    <circle cx="28.5" cy="11" r="${rudolph ? '2.5' : '1.2'}" fill="${rudolph ? '#eb342e' : '#382a23'}" />
   </g>`;
 }
 
-const REINDEER_TEAM = [[57, 49], [93, 49], [57, 83], [93, 83]].map(([x, y]) => reindeerIcon(x, y)).join('');
-const RUDOLPH = reindeerIcon(128, 66, true);
+const REINDEER_TEAM = [[57, 53], [93, 53], [57, 85], [93, 85]].map(([x, y]) => reindeerIcon(x, y)).join('');
+const RUDOLPH = reindeerIcon(128, 69, true);
 
 function sleighMarker(bearing, reindeer) {
   // The team points right; rotate around Santa so the sleigh stays at the position.
@@ -25,20 +28,20 @@ function sleighMarker(bearing, reindeer) {
     className: 'santa-map-icon',
     html: `<svg class="santa-map-marker" viewBox="0 0 160 160" aria-hidden="true" style="transform:rotate(${angle}deg);transform-origin:15% 50%">
       <g fill="none" stroke="#8d6741" stroke-width="1.3" stroke-linecap="round">
-        <path d="M39 80 58 57m-19 25 19 9m29-33 7-1m-7 35 7-1" />
-        ${reindeer === 5 ? '<path d="M123 57 129 74m-6 17 6-9" />' : ''}
+        <path d="M42 74 57 64m-15 22 15 10m28-32h8m-8 32h8" />
+        ${reindeer === 5 ? '<path d="M122 64 128 80m-6 16 6-16" />' : ''}
       </g>
-      <path d="M5 94h32c5 0 7-2 8-5M12 89l-2 5m23-5 2 5" fill="none" stroke="#bd8a38" stroke-width="2.6" stroke-linecap="round" />
-      <path d="M5 77h34c3 0 5-2 5-5v-2h3v3c0 11-5 17-15 17H16c-6 0-10-4-11-13Z" fill="#b8322b" stroke="#692b26" stroke-width="1.5" />
-      <path d="M11 82h27" stroke="#f1c96e" stroke-width="1.6" stroke-linecap="round" />
-      <path d="M9 69h11v9H9z" fill="#dfb65b" /><path d="M14.5 69v9M9 73h11" fill="none" stroke="#a63b31" stroke-width="1" />
-      <path d="M23 77c0-5 2-9 6-9s7 4 7 9" fill="#a92525" stroke="#692b26" stroke-width="1.2" />
-      <circle cx="30" cy="69" r="4" fill="#f4d8b8" /><path d="M26 70c0 5 3 6 5 6s4-2 4-5c-2 1-3 1-4-1-1 2-3 2-5 0Z" fill="#f9f7ee" />
-      <path d="M26 67c1-5 5-7 9-4l-1 4Z" fill="#c53a32" /><path d="M26 67h9" stroke="#fffaf0" stroke-width="1.7" stroke-linecap="round" />
+      <path d="M7 65h31c5 0 8 2 9 5M7 95h31c5 0 8-2 9-5" fill="none" stroke="#bd8a38" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M10 68h27c6 0 10 5 10 12s-4 12-10 12H10c-3 0-5-5-5-12s2-12 5-12Z" fill="#b8322b" stroke="#692b26" stroke-width="1.5" />
+      <path d="M10 71h27m-27 18h27" stroke="#f1c96e" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M10 73h10v8H10z" fill="#dfb65b" /><path d="M15 73v8m-5-4h10" fill="none" stroke="#a63b31" stroke-width="1" />
+      <path d="M12 82h8v6h-8z" fill="#779c70" /><path d="M16 82v6m-4-3h8" fill="none" stroke="#f0d99b" stroke-width=".8" />
+      <ellipse cx="29" cy="80" rx="7" ry="8" fill="#a92525" stroke="#692b26" stroke-width="1.2" />
+      <circle cx="33" cy="80" r="4.8" fill="#f9f7ee" /><circle cx="33" cy="80" r="3.4" fill="#c53a32" /><circle cx="34" cy="78.5" r="1.2" fill="#fffaf0" />
       ${REINDEER_TEAM}${reindeer === 5 ? RUDOLPH : ''}
     </svg>`,
-    iconSize: [112, 112],
-    iconAnchor: [16.8, 56],
+    iconSize: [100, 100],
+    iconAnchor: [15, 50],
   });
 }
 
