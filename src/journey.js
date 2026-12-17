@@ -113,6 +113,8 @@ function makeSchedule(year) {
   }
 
   const messages = [
+    [23, 15, 45, 'Ankunft in Hamburg gegen 16:00 Uhr erwartet'],
+    [23, 15, 57, 'Überflug der Alster'],
     [23, 16, 8, 'Für Hamburg müssen noch mehr Geschenke geholt werden, weil die Kräfte der Rentiere begrenzt sind.'],
     [23, 18, 0, 'Der Weihnachtsmann erreicht Hannover. Die Rentiere halten tapfer durch.'],
     [23, 18, 45, 'Unterwegs nach Braunschweig: Im Schlitten warten noch viele bunte Geschenke.'],
@@ -123,7 +125,6 @@ function makeSchedule(year) {
     [24, 0, 0, 'Rudolph führt das Gespann jetzt mit seiner roten Nase durch die Nacht.'],
     [24, 6, 0, 'Guten Morgen aus München! Die Reise durch Deutschland geht weiter.'],
     [24, 9, 8, 'Rentiere hungrig. Möhren als Futter erforderlich.', true],
-    [24, 10, 0, 'Dresden ist erreicht. Die Rentiere haben eine Stärkung bekommen.'],
     [24, 12, 0, 'Der Weihnachtsmann fliegt über Berlin.'],
     [24, 14, 40, 'Von Lüneburg aus geht es bald zurück nach Hamburg.'],
     [24, 15, 0, 'Wieder in Hamburg: Über der Alster beginnt die nächste Runde.'],

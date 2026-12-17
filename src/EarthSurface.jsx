@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { earthSurfaceRotations, satelliteTileSphereArgs } from './earthSurfaceGeometry.js';
 
-// NASA Blue Marble Next Generation, December 2004, resized to 4096 × 2048.
+// NASA Blue Marble Next Generation, December fallback and August tile base.
 // Source: https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/
 // NASA image use policy: https://science.nasa.gov/image-use-policy/
 

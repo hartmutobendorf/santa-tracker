@@ -156,6 +156,8 @@ test('seven Hamburg circuits return to the Alster every twenty minutes', () => {
 
 test('ticker entries appear exactly on time, most recent first, including the warning', () => {
   const events = [
+    [23, 15, 45, 'Ankunft in Hamburg gegen 16:00 Uhr erwartet'],
+    [23, 15, 57, 'Überflug der Alster'],
     [23, 16, 8, 'Für Hamburg müssen noch mehr Geschenke geholt werden, weil die Kräfte der Rentiere begrenzt sind.'],
     [23, 18, 0, 'Der Weihnachtsmann erreicht Hannover. Die Rentiere halten tapfer durch.'],
     [23, 18, 45, 'Unterwegs nach Braunschweig: Im Schlitten warten noch viele bunte Geschenke.'],
@@ -166,7 +168,6 @@ test('ticker entries appear exactly on time, most recent first, including the wa
     [24, 0, 0, 'Rudolph führt das Gespann jetzt mit seiner roten Nase durch die Nacht.'],
     [24, 6, 0, 'Guten Morgen aus München! Die Reise durch Deutschland geht weiter.'],
     [24, 9, 8, 'Rentiere hungrig. Möhren als Futter erforderlich.', true],
-    [24, 10, 0, 'Dresden ist erreicht. Die Rentiere haben eine Stärkung bekommen.'],
     [24, 12, 0, 'Der Weihnachtsmann fliegt über Berlin.'],
     [24, 14, 40, 'Von Lüneburg aus geht es bald zurück nach Hamburg.'],
     [24, 15, 0, 'Wieder in Hamburg: Über der Alster beginnt die nächste Runde.'],
@@ -190,6 +191,11 @@ test('ticker entries appear exactly on time, most recent first, including the wa
     });
     assert.deepEqual(getJourney(at).ticker, expected);
   }
+  const warning = getJourney(berlin(2026, 24, 9, 8)).ticker[0];
+  const dresden = getJourney(berlin(2026, 24, 10));
+  assert.equal(dresden.current, 'Dresden');
+  assert.deepEqual(dresden.ticker[0], warning);
+  assert.deepEqual(getJourney(justBefore(berlin(2026, 24, 12))).ticker[0], warning);
 });
 
 test('landing is complete, stationary in Canada, and counts down to the next year', () => {
@@ -240,9 +246,15 @@ test('the calendar repeats across years and uses the Berlin year at New Year', (
 
 test('the latest ticker survives year rollover and remains until the next message', () => {
   const previous = getJourney(berlin(2026, 24, 23)).ticker[0];
-  for (const date of [berlin(2026, 25, 12), new Date('2026-12-31T23:00:00Z'), berlin(2027, 23, 0), berlin(2027, 23, 16, 7, 59, 999)]) {
+  for (const date of [berlin(2026, 25, 12), new Date('2026-12-31T23:00:00Z'), berlin(2027, 23, 0), berlin(2027, 23, 15, 44, 59, 999)]) {
     assert.deepEqual(getJourney(date).ticker[0], previous);
   }
+  const forecast = getJourney(berlin(2027, 23, 15, 45)).ticker[0];
+  assert.equal(forecast.text, 'Ankunft in Hamburg gegen 16:00 Uhr erwartet');
+  assert.deepEqual(getJourney(berlin(2027, 23, 15, 56, 59, 999)).ticker[0], forecast);
+  const alster = getJourney(berlin(2027, 23, 15, 57)).ticker[0];
+  assert.equal(alster.text, 'Überflug der Alster');
+  assert.deepEqual(getJourney(berlin(2027, 23, 16, 7, 59, 999)).ticker[0], alster);
   const next = getJourney(berlin(2027, 23, 16, 8)).ticker[0];
   assert.equal(next.text, 'Für Hamburg müssen noch mehr Geschenke geholt werden, weil die Kräfte der Rentiere begrenzt sind.');
   assert.deepEqual(getJourney(berlin(2027, 23, 17, 59, 59, 999)).ticker[0], next);
