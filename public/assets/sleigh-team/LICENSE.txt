@@ -1,0 +1,18 @@
+Sleigh team assets — CC0 1.0 Universal
+
+The following models and their embedded textures are dedicated to the public domain under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+sleigh.glb: “Realistic Santa Sleigh” light version, by Grab3D.
+https://grab3d.com/models/vehicles/realistic-santa-sleigh/
+https://grab3d.com/dl/realistic-santa-sleigh/LICENSE.txt
+Grab3D discloses an AI-generated base mesh and textures, cleaned up and checked in Blender.
+
+santa-realistic.glb: “Santa Claus” rigged version, by Grab3D.
+https://grab3d.com/models/characters/santa-claus/
+https://grab3d.com/license/
+
+reindeer.glb: “Reindeer”, by Mint. https://mint.gg/free-3d-models/reindeer
+rudolph.glb: “Red Nosed Reindeer”, by Mint. https://mint.gg/free-3d-models/red-nosed-reindeer
+Mint states these models were generated with Mint Modeler and released under CC0, including their textures.
+
+These copies were optimized with glTF Transform: meshes simplified, sleigh geometry quantized, and reindeer and Santa textures resized.
